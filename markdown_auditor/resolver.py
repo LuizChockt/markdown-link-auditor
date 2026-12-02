@@ -106,6 +106,7 @@ def resolve_link(link: Link, source: Path, index: VaultIndex) -> Resolution:
     matches: set[Path] = set()
     directory_match = False
     restrictions: list[tuple[str, str]] = []
+    requires_directory = link.type == "markdown" and path.endswith("/")
     for candidate in candidates:
         restriction = index.restriction(candidate)
         if restriction is not None:
@@ -114,7 +115,7 @@ def resolve_link(link: Link, source: Path, index: VaultIndex) -> Resolution:
             for match in index.by_path.get(normalized(candidate.as_posix()), ()):
                 if link.type == "wikilink" and match in index.directories:
                     directory_match = True
-                else:
+                elif not requires_directory or match in index.directories:
                     matches.add(match)
     if not matches and restrictions:
         return Resolution(*restrictions[0])

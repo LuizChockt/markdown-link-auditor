@@ -34,6 +34,21 @@ def test_note_embeds_are_confirmed_incoming_links(make_vault):
     assert report.orphan_notes == (Path("Home.md"),)
 
 
+def test_trailing_slash_requires_a_directory_and_does_not_create_a_backlink(make_vault):
+    root = make_vault(
+        {
+            "Home.md": "[bad](Note.md/) [folder](Notes/) ![image](pic.png/?v=2)",
+            "Note.md": "",
+            "Notes/Other.md": "",
+            "pic.png": b"",
+        }
+    )
+    report = audit_vault(root)
+    assert report.summary["broken_links"] == 2
+    assert report.summary["resolved_links"] == 1
+    assert Path("Note.md") in report.orphan_notes
+
+
 def test_terminal_report_escapes_control_characters(make_vault):
     root = make_vault({"Home.md": "[[Bad\x1bName]]"})
     rendered = text_report(audit_vault(root))
