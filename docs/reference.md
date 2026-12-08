@@ -39,11 +39,11 @@ websites. Python **3.11 or newer** is required. Its only runtime dependency is
 | `[Python](../Python.md)` | Resolve relative to the source note's directory. |
 | `[Guide](../../Guides/Guide.md)` | Support relative paths within the audited folder. |
 | `[Data](../Notes/Data%20Structures.md)` | Percent-decode the path. |
-| `[Data](../<Notes/Data Structures.md>)` | Support spaces with CommonMark angle brackets. |
+| `[Data](<../Notes/Data Structures.md>)` | Support spaces with CommonMark angle brackets. |
 | `![Diagram](../assets/diagram.svg)` | Check the image destination. |
 | `[Python][ref]` with `[ref]: Python.md` | Audit each use, at its usage line. |
 | `[Website](https://example.org)` / `<https://example.org>` | Count as external and leave unchecked. |
-| `[Email](../mailto:hello@example.org)` | Count as external and leave unchecked. |
+| `[Email](mailto:hello@example.org)` | Count as external and leave unchecked. |
 
 Links inside fenced code, indented code, and inline code are ignored. HTML blocks
 and comments are not treated as Markdown link content. Unused link definitions
