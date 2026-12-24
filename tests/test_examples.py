@@ -29,6 +29,8 @@ def test_checked_in_sample_has_expected_findings():
 def test_checked_in_reports_and_reference_match_actual_output():
     report = audit_vault(PROJECT / "examples/sample-vault")
     reference = (PROJECT / "docs/reference.md").read_text(encoding="utf-8")
+    home = (PROJECT / "examples/sample-vault/Home.md").read_text(encoding="utf-8")
+    assert f"```markdown\n{home.rstrip()}\n```" in reference
     text = text_report(report)
     structured = json_report(report)
     assert (PROJECT / "examples/reports/sample-report.txt").read_text(encoding="utf-8") == text

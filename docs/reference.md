@@ -146,11 +146,18 @@ python -m markdown_auditor "D:\Markdown\MyVault"
 | `PATH` | Folder to audit recursively. |
 | `--format text` | Human-readable report; the default. |
 | `--format json` | Structured JSON report. |
+| `--summary-only` | Show counts only, in either format. |
 | `--output PATH` | Create a new UTF-8 report outside the audited tree. |
 | `--exclude PATTERN` | Exclude a vault-relative glob; repeat as needed. |
 | `--version` | Print the version and exit. |
 
-Explicitly save a report in the project directory, outside the sample vault:
+To share counts without the vault name, filenames, URLs or link labels, use
+`python -m markdown_auditor examples/sample-vault --summary-only`. Add
+`--format json` for a single `summary` object with the same counters as the full
+report. Read failures still count and still set exit code 1. The command itself
+may include a private path, so share just the output.
+
+To save a full report outside the sample vault:
 
 ```bash
 python -m markdown_auditor "examples/sample-vault" --format json --output "audit-report.json"
@@ -178,8 +185,8 @@ All demonstration files are synthetic. The sample's `Home.md` contains:
 - [[JavaScript]]
 - [[Missing Note]]
 - [[Notes/Algorithms]]
-- [Data Structures](../Notes/Data%20Structures.md)
-- ![Diagram](../assets/diagram.svg)
+- [Data Structures](Notes/Data%20Structures.md)
+- ![Diagram](assets/diagram.svg)
 - ![[assets/missing-image.png]]
 - [[Introduction]]
 - [Python website](https://www.python.org/)
@@ -254,7 +261,7 @@ SUMMARY
 ---------------------------------
 
 2 broken links
-1 ambiguous links
+1 ambiguous link
 4 potential orphan notes
 ```
 

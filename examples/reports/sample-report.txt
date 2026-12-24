@@ -57,5 +57,5 @@ SUMMARY
 ---------------------------------
 
 2 broken links
-1 ambiguous links
+1 ambiguous link
 4 potential orphan notes

@@ -41,10 +41,12 @@ O comando instalado `markdown-auditor` oferece a mesma interface. A única depen
 O vault fictício incluído gera **8 notas lidas, 2 links quebrados, 1 referência ambígua e 4 possíveis notas órfãs**. Confere o [relatório em texto](./examples/reports/sample-report.txt) ou o [JSON](./examples/reports/sample-report.json).
 
 ```bash
-python -m markdown_auditor examples/sample-vault --format json
+python -m markdown_auditor examples/sample-vault --summary-only
 python -m markdown_auditor examples/sample-vault --exclude "Python/**"
 python -m markdown_auditor examples/sample-vault --format json --output audit-report.json
 ```
+
+Para compartilhar apenas os totais, usa `--summary-only`. O resumo omite o nome do vault, os caminhos, os textos dos links e as URLs. Com `--format json`, a saída contém só o objeto `summary`. O JSON completo pode incluir URLs privadas.
 
 Utiliza o caminho do Python do teu ambiente. Um relatório salvo deve ser um **arquivo novo fora da pasta auditada**, em uma pasta já existente.
 

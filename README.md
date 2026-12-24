@@ -41,10 +41,12 @@ The installed `markdown-auditor` command has the same interface. The only runtim
 The included synthetic vault produces **8 scanned notes, 2 broken links, 1 ambiguous link and 4 potential orphan notes**. [Read the actual text report](./examples/reports/sample-report.txt) or [inspect the JSON](./examples/reports/sample-report.json).
 
 ```bash
-python -m markdown_auditor examples/sample-vault --format json
+python -m markdown_auditor examples/sample-vault --summary-only
 python -m markdown_auditor examples/sample-vault --exclude "Python/**"
 python -m markdown_auditor examples/sample-vault --format json --output audit-report.json
 ```
+
+Use `--summary-only` to share counts without the vault name, paths, link labels or URLs. Add `--format json` to get just the `summary` object. A full JSON report can include private URLs.
 
 Use your environment's Python path for these commands. A saved report must be a **new file outside the audited folder**, with an existing parent directory.
 

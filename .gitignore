@@ -11,3 +11,6 @@ dist/
 htmlcov/
 .DS_Store
 Thumbs.db
+# Local reports from the README examples may contain personal links.
+audit-report.json
+audit-report.txt

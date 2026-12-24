@@ -33,6 +33,65 @@ def test_json_stdout(make_vault, capsys):
     assert json.loads(captured.out)["summary"]["broken_links"] == 1
 
 
+@pytest.mark.parametrize("fmt", ["text", "json"])
+def test_summary_omits_vault_paths_links_and_error_details(make_vault, capsys, fmt):
+    root = make_vault(
+        {
+            "Private folder/Plan.md": "[[Draft|Alias]] [[Missing]] [site](https://example.org/plan)",
+            "A/Draft.md": "",
+            "B/Draft.md": "",
+            "Unreadable.md": b"\xff",
+        }
+    )
+    assert main([str(root), "--format", "json"]) == 1
+    totals = json.loads(capsys.readouterr().out)["summary"]
+    assert main([str(root), "--summary-only", "--format", fmt]) == 1
+    captured = capsys.readouterr()
+    assert not captured.err
+    if fmt == "json":
+        assert json.loads(captured.out) == {"summary": totals}
+    else:
+        for word in (
+            root.name,
+            "Private",
+            "Plan",
+            "Alias",
+            "Draft",
+            "Missing",
+            "example.org",
+            "Unreadable",
+        ):
+            assert word not in captured.out
+        counts = [int(line.split(":")[1]) for line in captured.out.splitlines() if ":" in line]
+        assert counts == list(totals.values())
+
+
+def test_summary_file_respects_exclusions_and_output_guards(make_vault, tmp_path, capsys):
+    root = make_vault({"Home.md": "[[Missing]]", "Old/Note.md": "[[Other]]"})
+    output = tmp_path / "counts.json"
+    args = [str(root), "--summary-only", "--format", "json", "--exclude", "Old/**", "--output"]
+    assert main([*args, str(root / "report.json")]) == 2
+    assert main([*args, str(output)]) == 0
+    saved = output.read_bytes()
+    assert json.loads(saved)["summary"]["broken_links"] == 1
+    assert b"Missing" not in saved
+    assert main([*args, str(output)]) == 2
+    assert output.read_bytes() == saved
+    assert not capsys.readouterr().out
+
+
+def test_summary_does_not_print_os_paths_on_failure(make_vault, capsys, monkeypatch):
+    def fail(*args):
+        raise PermissionError("Private folder")
+
+    monkeypatch.setattr("markdown_auditor.cli.audit_vault", fail)
+    assert main([str(make_vault({})), "--summary-only"]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert "Private folder" not in captured.err
+    assert "permissions" in captured.err
+
+
 def test_invalid_percent_encoded_filename_cannot_match_a_different_file(make_vault, capsys):
     root = make_vault({"Home.md": "[Legacy link](Caf%E9.md)", "Caf�.md": ""})
     assert main([str(root), "--format", "json"]) == 0

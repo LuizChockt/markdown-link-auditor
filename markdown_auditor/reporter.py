@@ -23,8 +23,9 @@ REASONS = {
 }
 
 
-def json_report(report: AuditReport) -> str:
-    return json.dumps(report.to_dict(), ensure_ascii=False, indent=2) + "\n"
+def json_report(report: AuditReport, *, summary_only: bool = False) -> str:
+    data = {"summary": report.summary} if summary_only else report.to_dict()
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
 def _safe(value: str) -> str:
@@ -32,15 +33,11 @@ def _safe(value: str) -> str:
     return "".join(char if char.isprintable() else repr(char)[1:-1] for char in value)
 
 
-def text_report(report: AuditReport) -> str:
+def text_report(report: AuditReport, *, summary_only: bool = False) -> str:
     summary = report.summary
-    lines = [
-        "MARKDOWN LINK AUDITOR",
-        "=====================",
-        "",
-        f"Vault: {_safe(report.vault)}/",
-        "",
-    ]
+    lines = ["MARKDOWN LINK AUDITOR", "=====================", ""]
+    if not summary_only:
+        lines.extend([f"Vault: {_safe(report.vault)}/", ""])
     for label, key in (
         ("Files scanned", "files_scanned"),
         ("Internal links", "internal_links"),
@@ -55,6 +52,8 @@ def text_report(report: AuditReport) -> str:
         ("Read errors", "read_errors"),
     ):
         lines.append(f"{label + ':':<25}{summary[key]:>6}")
+    if summary_only:
+        return "\n".join(lines) + "\n"
 
     def section(title: str) -> None:
         lines.extend(
@@ -120,11 +119,11 @@ def text_report(report: AuditReport) -> str:
         section("SKIPPED SYMLINKS / REPARSE POINTS")
         lines.extend("- " + _safe(path.as_posix()) for path in report.skipped_paths)
     section("SUMMARY")
-    lines.extend(
-        [
-            f"{summary['broken_links']} broken links",
-            f"{summary['ambiguous_links']} ambiguous links",
-            f"{summary['orphan_notes']} potential orphan notes",
-        ]
-    )
+    for key, label in (
+        ("broken_links", "broken link"),
+        ("ambiguous_links", "ambiguous link"),
+        ("orphan_notes", "potential orphan note"),
+    ):
+        count = summary[key]
+        lines.append(f"{count} {label}{'' if count == 1 else 's'}")
     return "\n".join(lines).rstrip() + "\n"

@@ -24,6 +24,11 @@ def _parser() -> argparse.ArgumentParser:
         "--format", choices=("text", "json"), default="text", help="report format"
     )
     parser.add_argument(
+        "--summary-only",
+        action="store_true",
+        help="show counts without the vault name, paths, link text or URLs",
+    )
+    parser.add_argument(
         "--output", metavar="PATH", type=Path, help="new report file outside the vault"
     )
     parser.add_argument(
@@ -64,7 +69,8 @@ def main(argv: list[str] | None = None) -> int:
             else None
         )
         report = audit_vault(root, tuple(args.exclude))
-        rendered = json_report(report) if args.format == "json" else text_report(report)
+        render = json_report if args.format == "json" else text_report
+        rendered = render(report, summary_only=args.summary_only)
         if output is not None:
             # Recheck after auditing; exclusive creation also rejects symlinks and races
             # that replace the output file itself. No existing file is ever truncated.
@@ -75,7 +81,10 @@ def main(argv: list[str] | None = None) -> int:
             sys.stdout.write(rendered)
         return 1 if report.errors else 0
     except (OSError, ValueError, RuntimeError) as error:
-        print(f"{parser.prog}: error: {error}", file=sys.stderr)
+        message = str(error)
+        if args.summary_only:
+            message = "Audit failed. Check paths, permissions and the report destination."
+        print(f"{parser.prog}: error: {message}", file=sys.stderr)
         return 2
 
 
