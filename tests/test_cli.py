@@ -34,7 +34,7 @@ def test_json_stdout(make_vault, capsys):
 
 
 @pytest.mark.parametrize("fmt", ["text", "json"])
-def test_summary_omits_vault_paths_links_and_error_details(make_vault, capsys, fmt):
+def test_summary_omits_vault_paths_links_and_error_details(make_vault, tmp_path, capsys, fmt):
     root = make_vault(
         {
             "Private folder/Plan.md": "[[Draft|Alias]] [[Missing]] [site](https://example.org/plan)",
@@ -45,7 +45,8 @@ def test_summary_omits_vault_paths_links_and_error_details(make_vault, capsys, f
     )
     assert main([str(root), "--format", "json"]) == 1
     totals = json.loads(capsys.readouterr().out)["summary"]
-    assert main([str(root), "--summary-only", "--format", fmt]) == 1
+    args = [str(root), "--summary-only", "--format", fmt]
+    assert main(args) == 1
     captured = capsys.readouterr()
     assert not captured.err
     if fmt == "json":
@@ -64,6 +65,13 @@ def test_summary_omits_vault_paths_links_and_error_details(make_vault, capsys, f
             assert word not in captured.out
         counts = [int(line.split(":")[1]) for line in captured.out.splitlines() if ":" in line]
         assert counts == list(totals.values())
+
+    # An incomplete audit should still save only the counts, just as on stdout.
+    output = tmp_path / f"summary.{fmt}"
+    assert main([*args, "--output", str(output)]) == 1
+    saved = capsys.readouterr()
+    assert not saved.out and not saved.err
+    assert output.read_text(encoding="utf-8") == captured.out
 
 
 def test_summary_file_respects_exclusions_and_output_guards(make_vault, tmp_path, capsys):
