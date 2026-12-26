@@ -34,6 +34,20 @@ def test_note_embeds_are_confirmed_incoming_links(make_vault):
     assert report.orphan_notes == (Path("Home.md"),)
 
 
+def test_percent_encoded_link_is_decoded_once_for_backlinks(make_vault):
+    root = make_vault(
+        {
+            "Home.md": "[report](Report%2520Q1.md#results)",
+            "Report%20Q1.md": "",
+            "Report Q1.md": "",
+        }
+    )
+    report = audit_vault(root)
+    assert report.summary["resolved_links"] == 1
+    assert report.occurrences[0].resolution.matches == (Path("Report%20Q1.md"),)
+    assert report.orphan_notes == (Path("Home.md"), Path("Report Q1.md"))
+
+
 def test_trailing_slash_requires_a_directory_and_does_not_create_a_backlink(make_vault):
     root = make_vault(
         {
